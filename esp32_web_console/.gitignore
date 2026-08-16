@@ -1,0 +1,6 @@
+server.log
+server.err
+output/
+docs/__pycache__/
+docs/qa_render*/
+*.pyc

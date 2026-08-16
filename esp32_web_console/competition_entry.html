@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI植物医生 - 控制台入口</title>
+  <style>
+    :root {
+      --ink: #17211c;
+      --muted: #59645e;
+      --line: #cbd3ce;
+      --paper: #ffffff;
+      --green: #176b45;
+      --green-soft: #e7f1eb;
+      --gold: #b98518;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e8ebe9;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .sheet {
+      width: min(190mm, calc(100% - 24px));
+      min-height: 277mm;
+      margin: 20px auto;
+      padding: 17mm 15mm 13mm;
+      background: var(--paper);
+      border-top: 8px solid var(--green);
+      box-shadow: 0 4px 18px rgba(23, 33, 28, 0.14);
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 9mm;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      margin: 0;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 7px 0 0;
+      font-size: 30px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      color: #6f4c08;
+      background: #fff5d9;
+      border-left: 3px solid var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12mm;
+      margin-top: 13mm;
+    }
+
+    .step {
+      min-width: 0;
+      padding: 7mm;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 38px;
+    }
+
+    .number {
+      display: grid;
+      place-items: center;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      color: white;
+      background: var(--green);
+      border-radius: 50%;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .qr {
+      display: block;
+      width: 100%;
+      max-width: 70mm;
+      aspect-ratio: 1;
+      margin: 7mm auto 5mm;
+    }
+
+    .detail {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 5px 10px;
+      margin: 0;
+      padding: 5mm;
+      background: var(--green-soft);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    dt { color: var(--muted); }
+    dd {
+      min-width: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+
+    .note {
+      margin: 12mm 0 0;
+      padding: 5mm 0 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .note strong { color: var(--ink); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 12mm;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    @media (max-width: 700px) {
+      .sheet {
+        width: 100%;
+        min-height: 0;
+        margin: 0;
+        padding: 24px 18px 30px;
+        border-top-width: 6px;
+        box-shadow: none;
+      }
+
+      header { align-items: flex-start; }
+      h1 { font-size: 25px; }
+      .badge { display: none; }
+      .steps { grid-template-columns: 1fr; gap: 18px; }
+      .qr { max-width: 250px; }
+      footer { flex-direction: column; gap: 4px; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: white; }
+      .sheet {
+        width: 190mm;
+        min-height: 277mm;
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <div>
+        <p class="brand">AI PLANT DOCTOR</p>
+        <h1>AI植物医生 · 手机控制台</h1>
+      </div>
+      <div class="badge">国赛演示入口</div>
+    </header>
+
+    <section class="steps" aria-label="控制台连接步骤">
+      <article class="step">
+        <div class="step-head">
+          <span class="number">1</span>
+          <h2>连接设备 Wi-Fi</h2>
+        </div>
+        <img class="qr" src="competition_assets/qr_wifi.svg" alt="连接 PlantDoctor-ESP32 的 Wi-Fi 二维码">
+        <dl class="detail">
+          <dt>名称</dt><dd>PlantDoctor-ESP32</dd>
+          <dt>密码</dt><dd>12345678</dd>
+        </dl>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="number">2</span>
+          <h2>打开控制台</h2>
+        </div>
+        <img class="qr" src="competition_assets/qr_console.svg" alt="打开 AI 植物医生控制台的二维码">
+        <dl class="detail">
+          <dt>固定地址</dt><dd>http://192.168.4.1</dd>
+          <dt>刷新周期</dt><dd>2 秒</dd>
+        </dl>
+      </article>
+    </section>
+
+    <p class="note">
+      <strong>现场提示：</strong>连接后若手机提示“网络无法访问互联网”，请选择“仍然连接”。
+      控制台通常会自动弹出；未弹出时扫描右侧二维码或手动输入固定地址。
+    </p>
+
+    <footer>
+      <span>设备本地入口，上电后地址保持不变</span>
+      <span>传感监测 · AI诊断 · 灌溉控制</span>
+    </footer>
+  </main>
+</body>
+</html>
