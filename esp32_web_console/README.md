@@ -1,6 +1,10 @@
-# ESP32-S3 AI植物医生网页
+# ESP32-S3 网页控制台与养护诊断
 
-这个目录包含新版手机控制台界面。
+[返回项目首页](../README.md) · [网页源码](index.html) · [ESP32-S3 固件](esp32_plant_doctor/esp32_plant_doctor.ino) · [诊断网关](ai_gateway/README.md)
+
+ESP32-S3 提供本地网页和 HTTP 接口，通过 UART 与 STM32 交换数据。没有开发板时，可在本目录运行 `node preview_server.js 8766`，访问 [本地预览](http://127.0.0.1:8766/)。此时读数、应答和诊断均由模拟服务生成。
+
+![网页控制台，使用模拟数据](docs/assets/console-preview.webp)
 
 ## 文件
 
@@ -46,38 +50,30 @@ GET /api/status
 
 未返回扩展字段时，界面会明确显示“未接入”，不会伪造传感器数据。
 
-## 放入 Arduino 工程
+## 烧录 ESP32-S3
 
-1. 将 `esp32_page.h` 复制到 `.ino` 文件所在目录。
-2. 在 `.ino` 顶部加入：
-
-```cpp
-#include "esp32_page.h"
-```
-
-3. 删除原来的 `const char PAGE[] PROGMEM = R"HTML(...)HTML";`，避免重复定义。
-4. 根路径保持返回 `PAGE`。例如使用 `WebServer`：
-
-```cpp
-server.on("/", HTTP_GET, []() {
-  server.send_P(200, "text/html; charset=utf-8", PAGE);
-});
-```
-
-5. 保留现有 `/api/status` 路由，重新编译并烧录。
-
-当前版本通过 `POST /api/control` 发送控制指令。STM32 端需要实现下文所述的
-`esp_*` 命令与 `@ACK` 应答协议，网页只有收到匹配应答后才显示执行成功。
+用 Arduino IDE 打开 `esp32_plant_doctor/esp32_plant_doctor.ino`，选择对应的 ESP32-S3 开发板。工程已包含网页头文件。若修改了 `index.html`，先运行 `update_header.cmd` 同步页面，再编译烧录。部署前请修改示例网络配置，勿将个人凭据提交到仓库。
 
 ## 双向链路测试
 
-网页的“测试通信”按钮会调用 `POST /api/control`，ESP32 发送 `esp_ping <token>` 到 STM32，STM32 返回 `@ACK,PING,<token>` 后网页显示“往返正常”。STM32 工程 `PlantHealthcare-V/applications/main.c` 已加入该 MSH 命令。需要先烧录 STM32，再烧录 ESP32。
+> 当前仓库根目录是 `PlantHealthcare-IV` 本地控制工程。下列实机流程需要带遥测输出、`esp_*` 命令和应答处理的配套 STM32 固件（`PlantHealthcare-V`），本仓库尚未包含该版本。模拟预览不受影响。
+
+ESP32-S3 使用 GPIO17（RX）、GPIO18（TX），串口为 115200、8N1。与 STM32 串口交叉连接 TX/RX 并共地。先确认 ESP32 收到 STM32 遥测数据，再测试控制指令。
+
+| 步骤 | 数据流 | 核对内容 |
+| --- | --- | --- |
+| 1 | 网页 → ESP32 | 点击「测试通信」，`POST /api/control` 发送 `action=ping` |
+| 2 | ESP32 → STM32 | 发送 `esp_ping <token>`，HTTP 响应返回本次请求的 `token` |
+| 3 | STM32 → ESP32 | 返回 `@ACK,PING,<token>`，ESP32 记录应答状态 |
+| 4 | ESP32 → 网页 | 网页轮询 `GET /api/status`，用 `ack_token` 匹配本次请求 |
+
+HTTP 请求成功只表示 ESP32 已转发命令。普通控制操作还需检查 `ack_ok`。若收到 `503`，先检查遥测是否在线；若收到 `409`，检查当前模式是否允许该操作。
 
 ## 灌溉控制
 
 - 自动模式：水泵继续由 STM32 的土壤湿度控制任务管理。
 - 手动模式：网页可以执行“浇水 3 秒”和“立即停止”。
-- STM32 将任何远程单次运行限制在最多 5 秒，超时后独立关闭水泵。
+- ESP32 将单次浇水请求限制在 500 至 5,000 ms，配套 STM32 固件需独立执行超时停泵。
 - 切换自动/手动模式时会先关闭水泵，避免控制权切换时误动作。
 - 网页收到匹配的 STM32 ACK 后才显示指令成功。
 
@@ -92,16 +88,6 @@ Wi-Fi：PlantDoctor-ESP32
 ```
 
 手机热点不稳定时，关闭手机热点，直接连接 `PlantDoctor-ESP32` 即可打开控制台。
-
-## 本地预览
-
-电脑安装 Node.js 后，在此目录运行：
-
-```powershell
-node preview_server.js 8766
-```
-
-然后打开 `http://127.0.0.1:8766`。预览服务器会模拟当前 ESP32 的接口数据。
 
 ## 国赛固定入口
 
